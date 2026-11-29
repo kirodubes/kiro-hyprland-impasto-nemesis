@@ -47,7 +47,14 @@ shipped() {
 layer_defaults() {
 	[ -f "$config_dir/hyprland.lua" ] && [ -f "$share/loader.lua" ] && [ -f "$share/shipped-hashes.txt" ] \
 		&& [ -f "$golden/hyprland.lua" ] || return 0
-	[ "$(head -n 1 "$config_dir/hyprland.lua")" = "-- kiro-layered-loader" ] && return 0
+	# Already layered: only an older, unedited loader is brought up to date (loader fixes reach users too).
+	if [ "$(head -n 1 "$config_dir/hyprland.lua")" = "-- kiro-layered-loader" ]; then
+		new=$(sha256sum < "$share/loader.lua") && old=$(sha256sum < "$config_dir/hyprland.lua") || return 0
+		[ "$new" = "$old" ] || [ -L "$config_dir/hyprland.lua" ] || ! shipped "$config_dir/hyprland.lua" \
+			|| { cp "$share/loader.lua" "$config_dir/hyprland.lua.new" \
+				&& mv -f "$config_dir/hyprland.lua.new" "$config_dir/hyprland.lua"; }
+		return 0
+	fi
 
 	# A link means the user manages the file (a dotfiles setup): never replace it.
 	edited=""
