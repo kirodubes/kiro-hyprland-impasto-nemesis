@@ -22,10 +22,23 @@
   Anything else writes `LAYERED-DEFAULTS.txt` once. A `hyprland.lua` that is a symbolic link counts as user-managed
   (a dotfiles setup) and is never replaced: found on picard, where the first version replaced the link with a file. `modules/` stays (never read under the loader; the premium app's
   cursor fallback reads `modules/env.lua`). Called with `|| true`, so a failure never blocks the session.
+- Hardened after the picard test run ("try to break it"):
+  - The loader falls back to the user's own `modules/` (and `custom/`), in impasto's order, when the package copy
+    is missing, with a Hyprland notification saying so. Before, only 3 binds loaded and nothing was shown.
+  - The wrapper also brings an older loader up to date, but only one that is unedited (its hash is in the list) and
+    not a link. Without this, a loader fix would never reach users who already have the loader, the same problem
+    in miniature.
 - The recipe generates `shipped-hashes.txt` from git history (every committed version of `hyprland.lua` and
   `modules/*.lua`), which is why the twin is a full-history clone. Checked on the build machine: `Hyprland --verify-config` gives
   "config ok" on the loader; golden module, then custom, then appearance load in that order, a stale user
   `modules/` file never loads; the four wrapper cases (unedited, edited, already loader, read-only folder) behave.
+- Tested on picard (real Hyprland session, upgrade from production 26.11-17): the swap at login (backup kept), a
+  changed Kiro default reaching the user without `skell` (the control with the old file kept the old value),
+  `custom/` over Kiro, `appearance.lua` over `custom/`, broken `custom/` and `appearance.lua` (rest loads), stale
+  user `modules/` ignored, `hl.unbind` + rebind, stable `package.path` over reloads, the premium app (edition
+  detection, loader check, impasto contract 18/0, live GUI test 49/0), the wrapper against edited, extra-module,
+  link, CRLF, missing, read-only, space-in-path and repeated-run homes, and going back to production with the loader
+  left in place (201 binds, no errors).
 
 ### Files Modified
 - `usr/share/kiro-hyprland-impasto-nemesis/loader.lua` (new)
