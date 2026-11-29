@@ -11,6 +11,12 @@ user's `custom/` and `appearance.lua`. The session wrapper swaps the loader in a
 edited configs are left alone with `LAYERED-DEFAULTS.txt`. The source tree under `etc/skel` stays identical to
 production. **Hold (Erik, 2026-11-29): nothing from here goes to production until Erik lifts it.**
 
+**Sync direction: production → twin, before every nemesis flow** (the reverse of kiro-hwd-nemesis, on purpose).
+Production keeps getting fixes and impasto bumps during the hold. Each production commit the twin lacks makes the
+test stale and leaves that version's hashes out of `shipped-hashes.txt`, so a user with the newer file would count
+as "edited". So first `git fetch production && git merge production/main` (remote `production` =
+`~/KIRO/kiro-hyprland-impasto`). Only the layering work itself starts here.
+
 ## Overview
 Config package for the **Kiro Hyprland Impasto edition**: Hyprland with the impasto Quickshell shell
 (andreumassanet/impasto, GPL-3.0), vendored at **v0.6.3** (see `UPSTREAM`). Sibling of
