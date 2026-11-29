@@ -1,4 +1,11 @@
-# kiro-hyprland-impasto
+# kiro-hyprland-impasto-nemesis
+
+**Testing twin of [kiro-hyprland-impasto](https://github.com/kirodubes/kiro-hyprland-impasto).** The package
+`kiro-hyprland-impasto-nemesis` replaces `kiro-hyprland-impasto` only when you install it yourself
+(`sudo pacman -S kiro-hyprland-impasto-nemesis`). What it tests: Kiro's Hyprland defaults load straight from the
+package, so updates reach you without copying files. At your next login, a `~/.config/kiro-hyprland-impasto/hyprland.lua`
+you never edited is swapped for a short loader (the old file is kept in `.kiro-before-layered-<date>/`). Your own
+changes go into `custom/<module>.lua`. An edited config is left as it is, with a note `LAYERED-DEFAULTS.txt`.
 
 The **Kiro Hyprland Impasto** edition: Hyprland with the [impasto](https://github.com/andreumassanet/impasto) shell,
 packaged for Kiro. It ships as the `kiro-hyprland-impasto` package from Kiro's `nemesis_repo`.

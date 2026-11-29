@@ -1,5 +1,36 @@
 # Changelog
 
+## 2026.11.29
+
+### What Changed
+- New testing twin `kiro-hyprland-impasto-nemesis` (opt-in, not on any ISO). It pilots layered defaults: Kiro's
+  Hyprland config is read from the package, so a package update reaches users who already have the edition, without
+  `skell`. User changes go into `custom/<module>.lua`, and the premium app's `appearance.lua` still loads last.
+  Existing configs switch at the next login only when they were never edited; edited ones are left alone with a note.
+
+### Technical Details
+- `usr/share/kiro-hyprland-impasto-nemesis/loader.lua` becomes `~/.config/kiro-hyprland-impasto/hyprland.lua`. It
+  prepends the golden copy `/usr/share/kiro/kiro-hyprland-impasto/kiro-hyprland-impasto` to `package.path` (so
+  `modules.*` come from the package, `custom.*`, `appearance` and `kirotux_apps` from the user's folder), `dofile`s
+  its `hyprland.lua`, and keeps the `pcall(require, "appearance")` mark the premium app looks for. `--config` stays on
+  the user's file: the premium app derives the edition and its write folder from that path, and the premium hint and
+  the mako drop-in match on it. A user who goes back to production keeps a working loader, because production ships
+  the same golden copy.
+- `usr/bin/kiro-hyprland-impasto-session`: `layer_defaults()` runs before `exec`, as the user. A file that already
+  starts with `-- kiro-layered-loader` is a no-op. When `hyprland.lua` and every `modules/*` match
+  `shipped-hashes.txt`, `hyprland.lua` is backed up to `.kiro-before-layered-<date>/` and replaced (temp + `mv`).
+  Anything else writes `LAYERED-DEFAULTS.txt` once. `modules/` stays (never read under the loader; the premium app's
+  cursor fallback reads `modules/env.lua`). Called with `|| true`, so a failure never blocks the session.
+- The recipe generates `shipped-hashes.txt` from git history (every committed version of `hyprland.lua` and
+  `modules/*.lua`), which is why the twin is a full-history clone. Checked on the build machine: `Hyprland --verify-config` gives
+  "config ok" on the loader; golden module, then custom, then appearance load in that order, a stale user
+  `modules/` file never loads; the four wrapper cases (unedited, edited, already loader, read-only folder) behave.
+
+### Files Modified
+- `usr/share/kiro-hyprland-impasto-nemesis/loader.lua` (new)
+- `usr/bin/kiro-hyprland-impasto-session`
+- `CLAUDE.md`, `README.md`, `CHANGELOG.md`
+
 ## 2026.11.19
 
 ### What Changed

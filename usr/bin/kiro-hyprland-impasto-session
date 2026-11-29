@@ -10,6 +10,12 @@
 #   kiro-hyprland-impasto.desktop. Launches Hyprland pointed at this edition's
 #   own config folder (~/.config/kiro-hyprland-impasto/hyprland.lua) via the
 #   --config flag, so it never reads ~/.config/hypr/.
+#   Testing twin (kiro-hyprland-impasto-nemesis): before the launch, a
+#   hyprland.lua that is still exactly as Kiro shipped it is swapped for a short
+#   loader that reads Kiro's defaults from the package's read-only copy in
+#   /usr/share/kiro/kiro-hyprland-impasto/, so package updates reach this user.
+#   The old file is kept in .kiro-before-layered-<date>/. A config the user has
+#   edited is left alone, with a note (LAYERED-DEFAULTS.txt) saying why.
 # Why:
 #   kiro-hyprland-impasto and the other Kiro Hyprland editions all target
 #   Hyprland but ship different configs. Sharing ~/.config/hypr/ means switching
@@ -24,6 +30,55 @@
 #   so a crashed or hung compositor can be recovered; Hyprland 0.56 warns when
 #   it is launched without it. `-e -D Hyprland` keeps XDG_CURRENT_DESKTOP=Hyprland
 #   so the portals still pick the Hyprland backend.
+#   The swap runs here, as the user, at every login (not in a pacman hook), so
+#   it reaches every user on the machine. It can never stop the session: any
+#   failure leaves the config as it was and the launch below still runs.
 #####################################################################
+
+config_dir="$HOME/.config/kiro-hyprland-impasto"
+share=/usr/share/kiro-hyprland-impasto-nemesis
+golden=/usr/share/kiro/kiro-hyprland-impasto/kiro-hyprland-impasto
+
+shipped() {
+	sum=$(sha256sum "$1" 2>/dev/null) || return 1
+	grep -qx "${sum%% *}" "$share/shipped-hashes.txt"
+}
+
+layer_defaults() {
+	[ -f "$config_dir/hyprland.lua" ] && [ -f "$share/loader.lua" ] && [ -f "$share/shipped-hashes.txt" ] \
+		&& [ -f "$golden/hyprland.lua" ] || return 0
+	[ "$(head -n 1 "$config_dir/hyprland.lua")" = "-- kiro-layered-loader" ] && return 0
+
+	edited=""
+	shipped "$config_dir/hyprland.lua" || edited="hyprland.lua"
+	for file in "$config_dir"/modules/*; do
+		[ -e "$file" ] || continue
+		shipped "$file" || edited="$edited modules/${file##*/}"
+	done
+
+	if [ -n "$edited" ]; then
+		[ -e "$config_dir/LAYERED-DEFAULTS.txt" ] && return 0
+		cat > "$config_dir/LAYERED-DEFAULTS.txt" <<-EOF
+		Kiro can load its Hyprland defaults straight from the package, so that
+		updates reach you without copying files. This folder was left as it is,
+		because these files differ from what Kiro shipped:
+
+		  $edited
+
+		To switch: put your changes in custom/<module>.lua (for example
+		custom/keybinds.lua; to change a key, hl.unbind it first), then copy
+		/usr/share/kiro-hyprland-impasto-nemesis/loader.lua over hyprland.lua
+		here and log in again. After the switch, modules/ here is no longer read.
+		EOF
+		return 0
+	fi
+
+	backup="$config_dir/.kiro-before-layered-$(date +%Y%m%d-%H%M%S)"
+	mkdir -p "$backup" && cp -p "$config_dir/hyprland.lua" "$backup/" \
+		&& cp "$share/loader.lua" "$config_dir/hyprland.lua.new" \
+		&& mv -f "$config_dir/hyprland.lua.new" "$config_dir/hyprland.lua"
+}
+
+layer_defaults || true
 
 exec uwsm start -e -D Hyprland -- start-hyprland -- --config "$HOME/.config/kiro-hyprland-impasto/hyprland.lua" "$@"
