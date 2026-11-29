@@ -19,7 +19,8 @@
 - `usr/bin/kiro-hyprland-impasto-session`: `layer_defaults()` runs before `exec`, as the user. A file that already
   starts with `-- kiro-layered-loader` is a no-op. When `hyprland.lua` and every `modules/*` match
   `shipped-hashes.txt`, `hyprland.lua` is backed up to `.kiro-before-layered-<date>/` and replaced (temp + `mv`).
-  Anything else writes `LAYERED-DEFAULTS.txt` once. `modules/` stays (never read under the loader; the premium app's
+  Anything else writes `LAYERED-DEFAULTS.txt` once. A `hyprland.lua` that is a symbolic link counts as user-managed
+  (a dotfiles setup) and is never replaced: found on picard, where the first version replaced the link with a file. `modules/` stays (never read under the loader; the premium app's
   cursor fallback reads `modules/env.lua`). Called with `|| true`, so a failure never blocks the session.
 - The recipe generates `shipped-hashes.txt` from git history (every committed version of `hyprland.lua` and
   `modules/*.lua`), which is why the twin is a full-history clone. Checked on the build machine: `Hyprland --verify-config` gives

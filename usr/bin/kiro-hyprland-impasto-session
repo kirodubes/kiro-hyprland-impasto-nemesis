@@ -49,8 +49,13 @@ layer_defaults() {
 		&& [ -f "$golden/hyprland.lua" ] || return 0
 	[ "$(head -n 1 "$config_dir/hyprland.lua")" = "-- kiro-layered-loader" ] && return 0
 
+	# A link means the user manages the file (a dotfiles setup): never replace it.
 	edited=""
-	shipped "$config_dir/hyprland.lua" || edited="hyprland.lua"
+	if [ -L "$config_dir/hyprland.lua" ]; then
+		edited="hyprland.lua (a link)"
+	elif ! shipped "$config_dir/hyprland.lua"; then
+		edited="hyprland.lua"
+	fi
 	for file in "$config_dir"/modules/*; do
 		[ -e "$file" ] || continue
 		shipped "$file" || edited="$edited modules/${file##*/}"
@@ -61,7 +66,7 @@ layer_defaults() {
 		cat > "$config_dir/LAYERED-DEFAULTS.txt" <<-EOF
 		Kiro can load its Hyprland defaults straight from the package, so that
 		updates reach you without copying files. This folder was left as it is,
-		because these files differ from what Kiro shipped:
+		because these files differ from what Kiro shipped (or are links):
 
 		  $edited
 
