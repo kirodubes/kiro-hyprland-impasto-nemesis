@@ -31,6 +31,8 @@ runs `migrate-profile.py` before the shell: it changes `settings.json`, the stor
 files are backed up to `before-migration-<date>/` there. Test with `KIRO_IMPASTO_MIGRATIONS=<table>` and
 `XDG_STATE_HOME`/`XDG_DATA_HOME` pointing at copies.
 
+**Break test (every test round, Erik 2026-12-03):** `~/.bin/kirotux-break-test.sh --host <box-ip> kiro-hyprland-impasto-nemesis` on the box with this package installed (shared login cases + this twin's `cases_kiro-hyprland-impasto-nemesis`); add cases there when a round adds something new. It builds its "ISO install" homes from the golden copy with `kiro_final`'s Calamares strip applied.
+
 ## Overview
 Config package for the **Kiro Hyprland Impasto edition**: Hyprland with the impasto Quickshell shell
 (andreumassanet/impasto, GPL-3.0), vendored at **v0.6.3** (see `UPSTREAM`). Sibling of
