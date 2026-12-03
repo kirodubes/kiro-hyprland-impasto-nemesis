@@ -34,6 +34,9 @@
   (10 of 10 correct, no temp files left) and a write failing halfway (nothing recorded, the next login completes it).
   One more fix: a table entry whose `new` has another JSON type than `old` is skipped (`_shape()`), since impasto
   drops such a value and falls back to upstream's default.
+- **26.12-04 installed on riker and broken-tested: 53 PASS, 0 FAIL** (all cases above plus the wrong-type entries,
+  int to float allowed). Real logout + login on riker's ISO install: loader swapped in with a backup, no "edited"
+  note, Hyprland + `qs` up, 201 binds, no config errors, `qs` owns notifications, no user-journal warnings.
 - Why a migration and no QML patch: audit of v0.6.3 `SettingsService` (a `JsonAdapter` writing the whole store) and
   `ProfileService.offerShipped()` (each shipped profile read once, recorded in `offered`). No patch to re-apply at
   every impasto bump, no wait on upstream.
