@@ -3,6 +3,10 @@
 ## 2026.12.03
 
 ### What Changed
+- **A user made before the edition was installed can now log in.** Such a user has no
+  `~/.config/kiro-hyprland-impasto`, and Hyprland 0.57 refuses a `--config` path that does not exist: the login fell
+  straight back to the greeter (found on picard, where Impasto was added to a Niri install). At login the folder is now
+  created from skel (the loader), with impasto's profile folder and the edition's wallpapers when missing.
 - **Changed Kiro defaults in impasto's own settings now reach existing users** (layered defaults, step 1 "profile
   layer"). impasto saves every setting, so a new default key or idle time in Kiro's profile only reached fresh
   installs. A migration table now lists each change; at login a value that still equals the old Kiro default is
@@ -41,6 +45,10 @@
 - **26.12-04 installed on riker and broken-tested: 53 PASS, 0 FAIL** (all cases above plus the wrong-type entries,
   int to float allowed). Real logout + login on riker's ISO install: loader swapped in with a backup, no "edited"
   note, Hyprland + `qs` up, 201 binds, no config errors, `qs` owns notifications, no user-journal warnings.
+- `first_login()` in the session wrapper, before `layer_defaults`: only when the config folder is absent and not a
+  link, `cp -r` the skel folder, then `$XDG_DATA_HOME/impasto` and each skel wallpaper when missing. Only in that
+  branch, so a profile folder or wallpaper the user deletes later stays deleted. `kirotux-break-test.sh` now checks
+  that the config file exists after a no-folder login: every production Hyprland and niri edition fails that check.
 - `refresh_files()` in the session wrapper, after `layer_defaults`, only when `hyprland.lua` is the loader: for each
   golden `scripts/*.sh` and `bg/*`, skip a link or an identical file, replace a file whose hash is in the list
   (`cp -p` to `.new` + `mv`, `.new` removed on failure), put a missing script back, never re-add a missing wallpaper.

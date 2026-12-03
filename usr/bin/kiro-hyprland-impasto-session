@@ -33,6 +33,7 @@
 #   The swap runs here, as the user, at every login (not in a pacman hook), so
 #   it reaches every user on the machine. It can never stop the session: any
 #   failure leaves the config as it was and the launch below still runs.
+#   A user without the config folder (made before the edition was installed) gets it from skel first.
 #   Once layered, unedited copies of scripts/ and bg/ are brought up to date too.
 #   Then migrate-profile.py brings changed Kiro defaults in impasto's profile
 #   (keys, idle times) to users who never changed them (profile-migrations.json).
@@ -46,6 +47,24 @@ shipped() {
 	sum=$(sha256sum "$1" 2>/dev/null) || return 1
 	grep -qx "${sum%% *}" "$share/shipped-hashes.txt"
 }
+
+# A user made before the edition was installed has no config folder, and Hyprland refuses a --config path that
+# does not exist: the login fell back to the greeter. Create it from skel (its hyprland.lua is the loader), and on
+# that first login also impasto's profile folder and the edition's wallpapers when missing. Only then, so files the
+# user deletes later stay deleted.
+first_login() {
+	[ -e "$config_dir" ] || [ -L "$config_dir" ] || [ ! -d "/etc/skel/.config/kiro-hyprland-impasto" ] && return 0
+	mkdir -p "${config_dir%/*}" && cp -r /etc/skel/.config/kiro-hyprland-impasto "$config_dir" || return 0
+	data="${XDG_DATA_HOME:-$HOME/.local/share}"
+	[ -e "$data/impasto" ] || [ ! -d /etc/skel/.local/share/impasto ] \
+		|| { mkdir -p "$data" && cp -r /etc/skel/.local/share/impasto "$data/impasto"; }
+	for wallpaper in /etc/skel/.local/share/wallpapers/*; do
+		[ -f "$wallpaper" ] || continue
+		[ -e "$data/wallpapers/${wallpaper##*/}" ] || { mkdir -p "$data/wallpapers" && cp "$wallpaper" "$data/wallpapers/"; }
+	done
+}
+
+first_login || true
 
 layer_defaults() {
 	[ -f "$config_dir/hyprland.lua" ] && [ -f "$share/loader.lua" ] && [ -f "$share/shipped-hashes.txt" ] \
