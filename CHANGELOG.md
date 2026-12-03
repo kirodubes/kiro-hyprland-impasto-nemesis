@@ -8,6 +8,10 @@
   installs. A migration table now lists each change; at login a value that still equals the old Kiro default is
   updated, once per user. A setting the user chose is never touched, also not later. The table ships empty: the first
   real entry comes with the next default change.
+- **Layered defaults now also reach users installed from the ISO.** The installer strips the live-only Calamares
+  lines from `modules/autostart.lua`, so on every ISO install that file matched no shipped version and the whole
+  config counted as "edited": the loader was never swapped in. Found on riker (KiroTux Impasto ISO install) in the
+  break test of 26.12-02; picard's earlier test started from a package install, so it never had the stripped file.
 - Synced with production (bar per screen, first-session settings watch, mako drop-in fix).
 
 ### Technical Details
@@ -20,6 +24,12 @@
   exits non-zero with nothing written. Skips when `settings.json` is missing (fresh install: the profile already has
   the new values) or when `qs` runs; the guard matches `qs` itself only, since impasto's helpers (`clipboard.py`,
   `stats.py`) keep `quickshell/impasto` in their command line and outlive it (found on riker).
+- Recipe: `shipped-hashes.txt` also holds every committed version with `kiro_final`'s
+  `sed '/Live ISO only/,/calamares_polkit/d'` applied (38 hashes); riker's installed `autostart.lua` is in the list.
+- Break test of 26.12-02 on riker (installed wrapper run with a fake `uwsm` against throwaway homes): 35 PASS, 2 FAIL.
+  Fixed after it: the stripped-autostart case above; a symlinked `settings.json` was replaced by a file (now written
+  through to the link's target); and, from reading the guard again, another user's running shell blocked this
+  user's migrations (`pgrep -u` the current user now).
 - Why a migration and no QML patch: audit of v0.6.3 `SettingsService` (a `JsonAdapter` writing the whole store) and
   `ProfileService.offerShipped()` (each shipped profile read once, recorded in `offered`). No patch to re-apply at
   every impasto bump, no wait on upstream.

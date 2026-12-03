@@ -55,8 +55,10 @@ def _apply(settings: dict, step: dict) -> bool:
 
 
 def _shell_running() -> bool:
-    # Only qs itself: impasto's helpers (clipboard.py, stats.py) carry the same path and outlive it.
-    found = subprocess.run(["pgrep", "-f", "(^|/)qs .*quickshell/impasto"], capture_output=True, check=False)
+    # Only this user's qs itself: impasto's helpers (clipboard.py, stats.py) carry the same path and outlive
+    # it, and another user's shell on the same machine must not block this user's migrations.
+    found = subprocess.run(["pgrep", "-u", str(os.getuid()), "-f", "(^|/)qs .*quickshell/impasto"],
+                           capture_output=True, check=False)
     return found.returncode == 0
 
 
@@ -94,9 +96,11 @@ def main() -> int:
             shutil.copy2(path, backup / path.name)
         for path in changed:
             indent = 2 if path == SHIPPED else 4
-            temp = path.with_name(path.name + ".kiro-new")
+            # Through a link (a dotfiles setup) to its target, so the link itself stays.
+            real = path.resolve()
+            temp = real.with_name(real.name + ".kiro-new")
             temp.write_text(json.dumps(files[path], indent=indent, ensure_ascii=False) + "\n", encoding="utf-8")
-            os.replace(temp, path)
+            os.replace(temp, real)
 
     DONE.parent.mkdir(parents=True, exist_ok=True)
     DONE.write_text("".join(f"{i}\n" for i in sorted(done | {step["id"] for step in pending})), encoding="utf-8")
