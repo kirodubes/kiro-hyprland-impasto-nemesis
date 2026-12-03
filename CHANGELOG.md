@@ -49,6 +49,8 @@
   wrapper pointed at a scratch golden copy: older script updated with its exec bit, edited and linked kept, missing
   script back, deleted wallpaper stays gone, changed wallpaper kept, read-only folder leaves no `.new`, swap + refresh
   in one login, second login changes nothing.
+- **26.12-06 installed on riker and break-tested: 46 PASS, 0 FAIL, 0 SKIP**, the 7 new refresh cases included.
+  riker's real `scripts/` and `bg/` already match the package, so its next login has nothing to refresh.
 - Why a migration and no QML patch: audit of v0.6.3 `SettingsService` (a `JsonAdapter` writing the whole store) and
   `ProfileService.offerShipped()` (each shipped profile read once, recorded in `offered`). No patch to re-apply at
   every impasto bump, no wait on upstream.
