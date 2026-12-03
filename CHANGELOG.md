@@ -61,6 +61,13 @@
   riker's real `scripts/` and `bg/` already match the package, so its next login has nothing to refresh.
 - Also installed on picard (next to kiro-niri-dms-nemesis, a box that never ran an Impasto session): break test
   69 PASS, 0 FAIL for both twins; the one SKIP is the notification check, which needs a running Impasto session.
+- **26.12-07 on picard, real logins through a temporary SDDM autologin (restored afterwards):** a user without the
+  folder logs in (folder, loader, profile and wallpapers created; Kiro desktop on screen, 201 binds, no config
+  errors, `qs` owns notifications); an edited pre-layered config is left alone with `LAYERED-DEFAULTS.txt` naming
+  `modules/look.lua` and the session runs on it (201 binds); with the golden copy moved aside for one login, the
+  "Kiro defaults missing" notification shows on screen and the user's own `modules/` load (201 binds). This closes
+  step 3 (U13 and the real-login edited case). Switching from a niri session needed `systemctl --user stop
+  niri.service` first: uwsm refuses while another compositor's graphical-session target is active.
 - Why a migration and no QML patch: audit of v0.6.3 `SettingsService` (a `JsonAdapter` writing the whole store) and
   `ProfileService.offerShipped()` (each shipped profile read once, recorded in `offered`). No patch to re-apply at
   every impasto bump, no wait on upstream.
