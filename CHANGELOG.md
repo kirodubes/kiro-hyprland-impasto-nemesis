@@ -23,6 +23,10 @@
 - Synced with production (bar per screen, first-session settings watch, mako drop-in fix).
 
 ### Technical Details
+- `first_login()` now hands the copying to `kiro-seed-config` (kiro-system-files, guarded), the helper every
+  Kiro tiling-WM launcher shares: still only when the config folder is missing, still with the profile folder and
+  the wallpapers in that first login. It writes to `~/.local/share` (as ATT does), so a custom `XDG_DATA_HOME` is no
+  longer followed for those two.
 - `usr/share/kiro-hyprland-impasto-nemesis/migrate-profile.py`, run by the session wrapper with `python3 -I` before
   `exec` (`|| true`). Reads `profile-migrations.json` (`id`, `key`, optional `binding` inside the `keys` map, `old`,
   `new`; `null` = absent). Targets: `settings.json`, the non-active profiles in `profiles.json` (the active one's copy

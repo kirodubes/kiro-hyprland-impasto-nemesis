@@ -53,15 +53,13 @@ shipped() {
 # that first login also impasto's profile folder and the edition's wallpapers when missing. Only then, so files the
 # user deletes later stay deleted.
 first_login() {
-	[ -e "$config_dir" ] || [ -L "$config_dir" ] || [ ! -d "/etc/skel/.config/kiro-hyprland-impasto" ] && return 0
-	mkdir -p "${config_dir%/*}" && cp -r /etc/skel/.config/kiro-hyprland-impasto "$config_dir" || return 0
-	data="${XDG_DATA_HOME:-$HOME/.local/share}"
-	[ -e "$data/impasto" ] || [ ! -d /etc/skel/.local/share/impasto ] \
-		|| { mkdir -p "$data" && cp -r /etc/skel/.local/share/impasto "$data/impasto"; }
+	[ -e "$config_dir" ] || [ -L "$config_dir" ] && return 0
+	set -- .config/kiro-hyprland-impasto .local/share/impasto
 	for wallpaper in /etc/skel/.local/share/wallpapers/*; do
-		[ -f "$wallpaper" ] || continue
-		[ -e "$data/wallpapers/${wallpaper##*/}" ] || { mkdir -p "$data/wallpapers" && cp "$wallpaper" "$data/wallpapers/"; }
+		[ -f "$wallpaper" ] && set -- "$@" ".local/share/wallpapers/${wallpaper##*/}"
 	done
+	# kiro-seed-config (kiro-system-files) copies each path only when nothing is there; guarded, no dependency.
+	[ -x /usr/local/bin/kiro-seed-config ] && /usr/local/bin/kiro-seed-config "$@"
 }
 
 first_login || true
