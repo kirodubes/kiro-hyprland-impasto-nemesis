@@ -12,6 +12,10 @@
   lines from `modules/autostart.lua`, so on every ISO install that file matched no shipped version and the whole
   config counted as "edited": the loader was never swapped in. Found on riker (KiroTux Impasto ISO install) in the
   break test of 26.12-02; picard's earlier test started from a package install, so it never had the stripped file.
+- **Fixes to the edition's scripts and wallpapers now reach existing users** (layered defaults, step 2). `scripts/`
+  (gsettings import, Alacritty colours) and `bg/` stayed per-user copies, because `autostart.lua` and Kiro's profile
+  use them by path. Once a user has the loader, an unedited older copy is now replaced at login; edited files and links
+  are kept; a missing script is put back, a deleted wallpaper is not.
 - Synced with production (bar per screen, first-session settings watch, mako drop-in fix).
 
 ### Technical Details
@@ -37,6 +41,14 @@
 - **26.12-04 installed on riker and broken-tested: 53 PASS, 0 FAIL** (all cases above plus the wrong-type entries,
   int to float allowed). Real logout + login on riker's ISO install: loader swapped in with a backup, no "edited"
   note, Hyprland + `qs` up, 201 binds, no config errors, `qs` owns notifications, no user-journal warnings.
+- `refresh_files()` in the session wrapper, after `layer_defaults`, only when `hyprland.lua` is the loader: for each
+  golden `scripts/*.sh` and `bg/*`, skip a link or an identical file, replace a file whose hash is in the list
+  (`cp -p` to `.new` + `mv`, `.new` removed on failure), put a missing script back, never re-add a missing wallpaper.
+  Same pattern as kiro-niri-dms-nemesis `refresh_scripts()`; skel stays identical to production. The recipe now
+  hashes every committed version of `scripts/` and `bg/` too (43 hashes). Tested on the main dev machine with the
+  wrapper pointed at a scratch golden copy: older script updated with its exec bit, edited and linked kept, missing
+  script back, deleted wallpaper stays gone, changed wallpaper kept, read-only folder leaves no `.new`, swap + refresh
+  in one login, second login changes nothing.
 - Why a migration and no QML patch: audit of v0.6.3 `SettingsService` (a `JsonAdapter` writing the whole store) and
   `ProfileService.offerShipped()` (each shipped profile read once, recorded in `offered`). No patch to re-apply at
   every impasto bump, no wait on upstream.

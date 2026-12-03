@@ -31,6 +31,11 @@ runs `migrate-profile.py` before the shell: it changes `settings.json`, the stor
 files are backed up to `before-migration-<date>/` there. Test with `KIRO_IMPASTO_MIGRATIONS=<table>` and
 `XDG_STATE_HOME`/`XDG_DATA_HOME` pointing at copies.
 
+**Scripts and wallpapers (2026-12-03):** once layered, `refresh_files()` in the wrapper replaces unedited older
+copies of `scripts/*.sh` and `bg/*` from the golden copy (hashes in `shipped-hashes.txt`), puts back a missing script,
+never re-adds a deleted wallpaper, and leaves edited files and links alone. A new script or wallpaper in skel reaches
+existing users this way; the paths in `autostart.lua` and `1-kiro.json` stay the user's.
+
 **Break test (every test round, Erik 2026-12-03):** `~/.bin/kirotux-break-test.sh --host <box-ip> kiro-hyprland-impasto-nemesis` on the box with this package installed (shared login cases + this twin's `cases_kiro-hyprland-impasto-nemesis`); add cases there when a round adds something new. It builds its "ISO install" homes from the golden copy with `kiro_final`'s Calamares strip applied.
 
 ## Overview

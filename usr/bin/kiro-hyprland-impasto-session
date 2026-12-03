@@ -33,6 +33,7 @@
 #   The swap runs here, as the user, at every login (not in a pacman hook), so
 #   it reaches every user on the machine. It can never stop the session: any
 #   failure leaves the config as it was and the launch below still runs.
+#   Once layered, unedited copies of scripts/ and bg/ are brought up to date too.
 #   Then migrate-profile.py brings changed Kiro defaults in impasto's profile
 #   (keys, idle times) to users who never changed them (profile-migrations.json).
 #####################################################################
@@ -94,6 +95,29 @@ layer_defaults() {
 }
 
 layer_defaults || true
+
+# Once layered, the user's scripts/ and bg/ are still copies (autostart.lua and Kiro's profile use them by path).
+# An unedited older copy (its hash is in the list) is replaced by the package's; a missing script is put back,
+# since autostart runs it; a missing wallpaper is not, so one the user deleted stays deleted. Edited files and
+# links are never touched.
+refresh_files() {
+	[ "$(head -n 1 "$config_dir/hyprland.lua" 2>/dev/null)" = "-- kiro-layered-loader" ] || return 0
+	for new in "$golden"/scripts/*.sh "$golden"/bg/*; do
+		[ -f "$new" ] || continue
+		rel=${new#"$golden"/}
+		old="$config_dir/$rel"
+		[ -L "$old" ] && continue
+		if [ -e "$old" ]; then
+			cmp -s "$new" "$old" && continue
+			shipped "$old" || continue
+		else
+			case $rel in bg/*) continue ;; esac
+		fi
+		mkdir -p "${old%/*}" && cp -p "$new" "$old.new" && mv -f "$old.new" "$old" || rm -f "$old.new"
+	done
+}
+
+refresh_files || true
 
 # impasto saves every setting, so a changed Kiro default in its profile only reaches users through a
 # migration: a value that still equals the old default is updated, once per user, before the shell starts.
