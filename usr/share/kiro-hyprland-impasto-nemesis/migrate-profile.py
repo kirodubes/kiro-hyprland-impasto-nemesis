@@ -33,8 +33,20 @@ def _same(a, b) -> bool:
     return json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)
 
 
+def _shape(value) -> str:
+    if isinstance(value, bool):
+        return "bool"
+    if isinstance(value, (int, float)):
+        return "number"
+    return type(value).__name__
+
+
 def _apply(settings: dict, step: dict) -> bool:
     key, old, new = step["key"], step.get("old"), step.get("new")
+    # impasto drops a value whose type differs from its default and falls back to upstream's,
+    # so a table entry that changes the type would do harm: skip it.
+    if old is not None and new is not None and _shape(old) != _shape(new):
+        return False
     if "binding" not in step:
         if key not in settings or not _same(settings[key], old):
             return False

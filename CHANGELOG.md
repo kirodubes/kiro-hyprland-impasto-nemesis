@@ -30,6 +30,10 @@
   Fixed after it: the stripped-autostart case above; a symlinked `settings.json` was replaced by a file (now written
   through to the link's target); and, from reading the guard again, another user's running shell blocked this
   user's migrations (`pgrep -u` the current user now).
+- Break test of 26.12-03 on riker: 42 PASS, 0 FAIL, plus another user's running shell (no block), two logins at once
+  (10 of 10 correct, no temp files left) and a write failing halfway (nothing recorded, the next login completes it).
+  One more fix: a table entry whose `new` has another JSON type than `old` is skipped (`_shape()`), since impasto
+  drops such a value and falls back to upstream's default.
 - Why a migration and no QML patch: audit of v0.6.3 `SettingsService` (a `JsonAdapter` writing the whole store) and
   `ProfileService.offerShipped()` (each shipped profile read once, recorded in `offered`). No patch to re-apply at
   every impasto bump, no wait on upstream.
