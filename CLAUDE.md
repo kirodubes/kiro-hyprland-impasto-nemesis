@@ -104,6 +104,17 @@ Decisions and scope check are in the internal `Kiro-HQ/Kirotux/KIROTUX-HYPRLAND-
 10. `theme/Theme.qml` `apply()` + `isLight()`/`groundTokens`: a light palette (Catppuccin Latte, ground luminance
    > 0.5) leaves the shell's text and grounds alone, so the black island and the desk's widgets keep white text;
    it still takes the accents. GTK/Qt get the whole palette (ThemeService pushes `Palettes` directly).
+11. Bar per screen: `services/SettingsService.qml` `barHiddenScreens` (Store list of output names) + `barShownOn()`;
+   `shell.qml` `barScreenName` (the bars' `live`: the live screen unless its bar is off, then the first screen with a
+   bar, so the island always has a bar) and `claimIsland()` refusing a hidden screen; `bar/Bar.qml` `painted`,
+   `bar/BarReserve.qml` `exclusiveZone` 0 and `ScreenCorners.qml` `topCovered` on a hidden screen. Written by
+   kirotux-hyprland-premium (Displays, "Bar on this screen"), which shows the switch only when this key is in the
+   installed SettingsService.qml. Dock, Desktop and the corners' `live` stay on `liveScreenName`.
+12. `services/SettingsService.qml` `rewatch` Timer, restarted from `onLoadFailed` after the first `writeAdapter()`: on a
+   fresh install `~/.local/state/quickshell` does not exist when the shell starts, so `watchChanges` is armed on a
+   missing path and never fires that session; outside writes (the premium app: bars, screens, window look) were only
+   seen at the next login. Toggling `watchChanges` once the file exists arms it. Reproduce: move the state folder
+   aside, start the shell, write a key from outside: unpatched ignores it.
 
 ## Gotchas
 - `hl.exec_cmd` (autostart) runs argv without a shell. Wrap tests and `&&` in `sh -c`. Binds (`hl.dsp.exec_cmd`) do

@@ -30,7 +30,9 @@ PanelWindow {
     implicitHeight: 1
     color: "transparent"
     // Nothing in zen, so the windows take the band.
-    exclusiveZone: SettingsService.barHidden ? 0 : Theme.barReserve
+    // Kiro patch 11: nor on a screen whose bar is switched off.
+    exclusiveZone: SettingsService.barHidden || !SettingsService.barShownOn(root.screen?.name ?? "")
+        ? 0 : Theme.barReserve
 
     // Under everything, and deaf.
     WlrLayershell.layer: WlrLayer.Background

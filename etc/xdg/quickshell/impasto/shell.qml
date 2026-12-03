@@ -110,6 +110,9 @@ ShellRoot {
     // answer the compositor's focus gives a moment earlier — except when the
     // pointer was warped there rather than walked.
     function claimIsland(name: string): void {
+        // Kiro patch 11: a screen with its bar off never takes the island.
+        if (!SettingsService.barShownOn(name))
+            return
         if (name === "" || root.islandName === name || (root.island?.expanded ?? false))
             return
         root.islandName = name
@@ -130,6 +133,18 @@ ShellRoot {
             if (screen.name === root.islandName)
                 return root.islandName
         return MonitorService.effectivePrimaryName
+    }
+
+    // Kiro patch 11: the screen whose bar is live. The live screen, unless its
+    // bar is off; then the first screen that still shows a bar, so the island
+    // (notifications, media, panels) always has a bar to sit on.
+    readonly property string barScreenName: {
+        if (SettingsService.barShownOn(root.liveScreenName))
+            return root.liveScreenName
+        for (const screen of Quickshell.screens)
+            if (SettingsService.barShownOn(screen.name))
+                return screen.name
+        return root.liveScreenName
     }
 
     // The live bar's island. Notifiable through `instances` and through each
@@ -171,7 +186,7 @@ ShellRoot {
             required property var modelData
 
             screen: modelData
-            live: modelData.name === root.liveScreenName
+            live: modelData.name === root.barScreenName
 
             onClaimed: root.claimIsland(modelData.name)
         }

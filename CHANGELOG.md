@@ -17,6 +17,43 @@
 ### Files Modified
 - `usr/lib/systemd/user/mako.service.d/kiro-hyprland-impasto.conf`
 
+## 2026.12.01
+
+### What Changed
+- **Bar on or off per screen** (Kiro patch 11; Erik: "all kirotux isos have the possibility to either show the bar or
+  not on any screen"). A screen whose bar is switched off has no bar and no reserved band (windows reach the top). The
+  island (notifications, media, panels) never moves to such a screen: it stays on the first screen that still has a
+  bar (Erik's choice A). The setting is a list in impasto's settings file, written by the KiroTux premium app's
+  Displays page, and applies at once without a restart.
+- Tested on riker (KiroTux Hyprland Impasto, 3 screens) with the patched tree run as `qs -p ~/impasto-test`: the
+  unpatched shell ignores the key (all bars, 48 px bands); patched: bar on screen 3 only (bands 0/0/48), on 1 + 3,
+  on all three, each by screenshot; with focus on a screen without a bar, `notify-send` showed on screen 3.
+- **Built as 26.12-01** and installed on riker with kirotux-hyprland-premium 26.12-02 (`pacman -Qkk` 0 altered):
+  the app's real switches give the same results on the installed shell.
+
+- **Fresh installs: the shell now sees outside changes in its first session** (Kiro patch 12). On riker's fresh
+  KiroTux Impasto v26.12.01 install, the premium app's bar switches and screen order did nothing until the next login
+  (Erik: "when i press keep - it actually sets it back"). Reproduced by starting the shell with no
+  `~/.local/state/quickshell`: unpatched, hiding the bar on two screens left all bands at 48 px; patched, 0/0/48 at once.
+  **Built as 26.12-02** and installed on riker's KiroTux Impasto install with kirotux-hyprland-premium 26.12-04 (`pacman -Qkk`
+  0 altered): in a first start without the state folder, bars off on screens 1 + 2 gave 0/0/48 at once, and Displays
+  Apply + Keep kept the desk order, also after another page's reload.
+### Technical Details
+- `SettingsService.qml`: `rewatch` Timer (500 ms) restarted from `onLoadFailed` (FileNotFound) toggles `watchChanges`
+  off and on once the first write has created the file.
+- `SettingsService.qml`: Store `property var barHiddenScreens: []` + alias; `barShownOn(name)` tolerates a missing or
+  non-list value (hides nothing).
+- `shell.qml`: `barScreenName` replaces `liveScreenName` only in the bars' `live` binding; `claimIsland()` returns early
+  for a hidden screen, so a hover on the (transparent) hidden surface can't pull the island there. With every bar off
+  (only by hand) it falls back to `liveScreenName`.
+- `Bar.qml` `painted`, `BarReserve.qml` `exclusiveZone`, `ScreenCorners.qml` `topCovered` check `barShownOn()`.
+- `CLAUDE.md`: patch 11 with its anchors.
+
+### Files Modified
+- `etc/xdg/quickshell/impasto/services/SettingsService.qml`, `shell.qml`, `bar/Bar.qml`, `bar/BarReserve.qml`,
+  `ScreenCorners.qml`
+- `CLAUDE.md`, `CHANGELOG.md`
+
 ## 2026.11.29
 
 ### What Changed

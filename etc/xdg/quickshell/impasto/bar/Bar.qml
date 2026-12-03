@@ -82,7 +82,9 @@ PanelWindow {
     // Whether this one is drawn at all. The surface is on every screen
     // either way and the reserve is `BarReserve`'s, which never moves, so a
     // desk set to one bar costs no window a re-tile when a hand crosses.
-    readonly property bool painted: root.live || SettingsService.barEverywhere
+    // Kiro patch 11: never on a screen whose bar is switched off.
+    readonly property bool painted: SettingsService.barShownOn(root.screen.name)
+        && (root.live || SettingsService.barEverywhere)
 
     // The compositor's focus follows the pointer, so by the time anything here
     // is clicked this screen is already the live one. Said outright for the

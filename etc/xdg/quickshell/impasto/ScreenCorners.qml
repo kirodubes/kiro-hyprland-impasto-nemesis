@@ -28,7 +28,8 @@ Scope {
     // The bezel's band is the top of the frame: its own ends fill the top
     // corners, and the curve is under them. Only while that band is there.
     readonly property bool topCovered: SettingsService.barStyle === "bezel"
-        && !SettingsService.barHidden && (root.live || SettingsService.barEverywhere)
+        && !SettingsService.barHidden && SettingsService.barShownOn(root.screen.name)
+        && (root.live || SettingsService.barEverywhere)
 
     Variants {
         model: [
