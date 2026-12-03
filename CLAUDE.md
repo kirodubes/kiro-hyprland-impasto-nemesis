@@ -17,6 +17,20 @@ test stale and leaves that version's hashes out of `shipped-hashes.txt`, so a us
 as "edited". So first `git fetch production && git merge production/main` (remote `production` =
 `~/KIRO/kiro-hyprland-impasto`). Only the layering work itself starts here.
 
+**Profile migrations (impasto's own settings, 2026-12-03).** impasto saves every setting to
+`~/.local/state/quickshell/settings.json`, so a changed Kiro default in `1-kiro.json` (a key, `idleScreen`) never
+reaches existing users by itself. To change one: edit `1-kiro.json` (and the `keybinds.lua` fallback and
+`keybindings.txt` for keys) **and** add an entry to `usr/share/kiro-hyprland-impasto-nemesis/profile-migrations.json`:
+`{"id": "YYYY-MM-DD-what", "key": "idleScreen", "old": 15, "new": 20}`, or for one keybinding
+`{"id": ..., "key": "keys", "binding": "Applications · Open a terminal", "old": "SUPER + Return", "new": "SUPER + T"}`
+(`old: null` = a binding new to the map, `new: null` = drop it). Ids are permanent: never reuse or edit a shipped one.
+A *new* binding needs no entry: missing from the map, `keybinds.lua` from the golden copy applies. The session wrapper
+runs `migrate-profile.py` before the shell: it changes `settings.json`, the stored non-active profiles in
+`profiles.json` and the user's `1-kiro.json`, only where the value still equals `old`; it skips when `qs` runs or
+`settings.json` is missing; ids done go to `~/.local/state/kiro-hyprland-impasto/profile-migrations-done`, changed
+files are backed up to `before-migration-<date>/` there. Test with `KIRO_IMPASTO_MIGRATIONS=<table>` and
+`XDG_STATE_HOME`/`XDG_DATA_HOME` pointing at copies.
+
 ## Overview
 Config package for the **Kiro Hyprland Impasto edition**: Hyprland with the impasto Quickshell shell
 (andreumassanet/impasto, GPL-3.0), vendored at **v0.6.3** (see `UPSTREAM`). Sibling of

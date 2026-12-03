@@ -1,5 +1,39 @@
 # Changelog
 
+## 2026.12.03
+
+### What Changed
+- **Changed Kiro defaults in impasto's own settings now reach existing users** (layered defaults, step 1 "profile
+  layer"). impasto saves every setting, so a new default key or idle time in Kiro's profile only reached fresh
+  installs. A migration table now lists each change; at login a value that still equals the old Kiro default is
+  updated, once per user. A setting the user chose is never touched, also not later. The table ships empty: the first
+  real entry comes with the next default change.
+- Synced with production (bar per screen, first-session settings watch, mako drop-in fix).
+
+### Technical Details
+- `usr/share/kiro-hyprland-impasto-nemesis/migrate-profile.py`, run by the session wrapper with `python3 -I` before
+  `exec` (`|| true`). Reads `profile-migrations.json` (`id`, `key`, optional `binding` inside the `keys` map, `old`,
+  `new`; `null` = absent). Targets: `settings.json`, the non-active profiles in `profiles.json` (the active one's copy
+  there is refreshed from `settings.json` on a switch, so it is left alone) and the user's `1-kiro.json` (what a reset
+  state folder or Import reads). Strict comparison via `json.dumps` (`True == 1` in Python). All files are parsed and
+  changed in memory first, then written via temp + `os.replace`, with a backup of the changed ones; a parse error
+  exits non-zero with nothing written. Skips when `settings.json` is missing (fresh install: the profile already has
+  the new values) or when `qs` runs; the guard matches `qs` itself only, since impasto's helpers (`clipboard.py`,
+  `stats.py`) keep `quickshell/impasto` in their command line and outlive it (found on riker).
+- Why a migration and no QML patch: audit of v0.6.3 `SettingsService` (a `JsonAdapter` writing the whole store) and
+  `ProfileService.offerShipped()` (each shipped profile read once, recorded in `offered`). No patch to re-apply at
+  every impasto bump, no wait on upstream.
+- Tested offline on copies of riker's files (unedited user, user-chosen values, rerun, second profile, fresh, broken
+  JSON, bool vs number, formatting kept) and live on riker (Impasto 26.12-03): shell stopped, migration run with a
+  test table, shell restarted: `idleScreen` 20, `keys.tsv` regenerated with the changed, added and dropped
+  bindings. Original files restored byte-identical afterwards.
+
+### Files Modified
+- `usr/share/kiro-hyprland-impasto-nemesis/migrate-profile.py` (new), `profile-migrations.json` (new)
+- `usr/bin/kiro-hyprland-impasto-session`
+- `CLAUDE.md`, `CHANGELOG.md`
+- Recipe: `~/KIRO-PKG-BUILD-APPS/kiro-hyprland-impasto-nemesis/PKGBUILD` (installs both files)
+
 ## 2026.12.02
 
 ### What Changed

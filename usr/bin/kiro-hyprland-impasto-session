@@ -33,6 +33,8 @@
 #   The swap runs here, as the user, at every login (not in a pacman hook), so
 #   it reaches every user on the machine. It can never stop the session: any
 #   failure leaves the config as it was and the launch below still runs.
+#   Then migrate-profile.py brings changed Kiro defaults in impasto's profile
+#   (keys, idle times) to users who never changed them (profile-migrations.json).
 #####################################################################
 
 config_dir="$HOME/.config/kiro-hyprland-impasto"
@@ -92,5 +94,9 @@ layer_defaults() {
 }
 
 layer_defaults || true
+
+# impasto saves every setting, so a changed Kiro default in its profile only reaches users through a
+# migration: a value that still equals the old default is updated, once per user, before the shell starts.
+[ -f "$share/migrate-profile.py" ] && python3 -I "$share/migrate-profile.py" || true
 
 exec uwsm start -e -D Hyprland -- start-hyprland -- --config "$HOME/.config/kiro-hyprland-impasto/hyprland.lua" "$@"
